@@ -5,6 +5,7 @@ import ListingCard from "../../components/public/ListingCard";
 import Badge from "../../components/common/Badge";
 import HeroSection from "../../components/public/HeroSection";
 import Footer from "../../components/public/Footer";
+import AdmissionCampaignBanner from "../../components/public/AdmissionCampaignBanner";
 import InstitutionUpdateCard from "../../components/public/InstitutionUpdateCard";
 import {
   TrustProcessSection,
@@ -14,6 +15,7 @@ import {
   institutions,
   listingMatchesInstitution,
 } from "../../config/institutions";
+import { admissionCampaign } from "../../config/admissionCampaign";
 import { getApprovedListings } from "../../firebase/listings";
 import { getListingId, getNearbyText } from "../../utils/listingHelpers";
 
@@ -26,6 +28,8 @@ import {
   institutionFilters,
   sortOptions,
 } from "../../utils/filterConstants";
+
+const INITIAL_VISIBLE_COUNT = 12;
 
 const allInstitution = institutions.find((institution) => institution.id === "all");
 const homeInstitutionChips = [
@@ -48,7 +52,7 @@ function Home() {
   const [sortBy, setSortBy] = useState("recommended");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(true);
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
 
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -172,10 +176,32 @@ function Home() {
 
   const visibleListings = filteredListings.slice(0, visibleCount);
   const showJecUpdate = institution === "jec";
+  const admissionCampaignInstitutionIds = [
+    "all",
+    ...(admissionCampaign.actions || []).map((action) => action.institutionId),
+  ];
+  const showAdmissionCampaign =
+    admissionCampaign.active === true &&
+    admissionCampaignInstitutionIds.includes(institution);
 
   useEffect(() => {
-    setVisibleCount(12);
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
   }, [search, gender, type, area, foodFilter, institution, sortBy, verifiedOnly, availableOnly]);
+
+
+  function handleAdmissionCampaignClick(institutionId) {
+    setInstitution(institutionId);
+    setAvailableOnly(true);
+    setShowMobileFilters(false);
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+
+    window.requestAnimationFrame(() => {
+      document.getElementById("available-stays")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
 
   function resetFilters() {
     setSearch("");
@@ -265,6 +291,15 @@ function Home() {
           })}
         </div>
       </section>
+
+      {showAdmissionCampaign && (
+        <section className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
+          <AdmissionCampaignBanner
+            campaign={admissionCampaign}
+            onActionClick={handleAdmissionCampaignClick}
+          />
+        </section>
+      )}
       <section
         id="available-stays"
         className="mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 lg:px-8 sm:pt-8"
