@@ -32,7 +32,7 @@ const initialFormData = {
   institutionName: "",
   college: "",
   gender: "",
-  budgetMin: 3000,
+  budgetMin: 1000,
   budgetMax: 6000,
   preferredArea: "",
   preferredAreas: [],
@@ -773,7 +773,7 @@ function PreferenceForm({
         type="number"
         value={formData.budgetMin}
         onChange={onChange}
-        placeholder="3000"
+        placeholder="1000"
         required
       />
 
