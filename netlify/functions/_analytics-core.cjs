@@ -45,9 +45,56 @@ function initializeFirebaseAdmin() {
   });
 }
 
-const adminApp = initializeFirebaseAdmin();
-const db = getFirestore(adminApp);
-const adminAuth = getAuth(adminApp);
+let adminApp;
+let dbInstance;
+let adminAuthInstance;
+
+function getFirebaseAdminApp() {
+  if (!adminApp) {
+    adminApp = initializeFirebaseAdmin();
+  }
+
+  return adminApp;
+}
+
+function getDb() {
+  if (!dbInstance) {
+    dbInstance = getFirestore(getFirebaseAdminApp());
+  }
+
+  return dbInstance;
+}
+
+function getAdminAuth() {
+  if (!adminAuthInstance) {
+    adminAuthInstance = getAuth(getFirebaseAdminApp());
+  }
+
+  return adminAuthInstance;
+}
+
+const db = new Proxy(
+  {},
+  {
+    get(_target, property) {
+      const firestore = getDb();
+      const value = firestore[property];
+      return typeof value === "function" ? value.bind(firestore) : value;
+    },
+  }
+);
+
+const adminAuth = new Proxy(
+  {},
+  {
+    get(_target, property) {
+      const auth = getAdminAuth();
+      const value = auth[property];
+      return typeof value === "function" ? value.bind(auth) : value;
+    },
+  }
+);
+
 const ANALYTICS_HASH_SECRET = {
   value: () => process.env.ANALYTICS_HASH_SECRET || "",
 };
