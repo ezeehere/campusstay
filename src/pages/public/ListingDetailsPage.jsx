@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import {
   AlertTriangle,
   ArrowLeft,
   BedDouble,
   CalendarDays,
   CheckCircle2,
+  Eye,
   IndianRupee,
   Loader2,
   MapPin,
@@ -25,16 +26,28 @@ import ProtectedContactActions from "../../components/public/ProtectedContactAct
 
 import { getListingById } from "../../firebase/listings";
 import { submitListingReport } from "../../firebase/reports";
-import { trackListingInteraction } from "../../firebase/analytics";
+import {
+  trackListingInteraction,
+  trackListingView,
+  trackSessionStart,
+} from "../../firebase/analytics";
 import { createStudentLead } from "../../firebase/studentLeads";
 import { auth } from "../../firebase/config";
 import { createWhatsAppLink } from "../../utils/whatsapp";
 import { getCloudinaryOptimizedUrl } from "../../utils/cloudinaryImage";
 import { buildStudentLoginUrl } from "../../utils/loginRedirect";
 import { getListingDistanceEntries } from "../../utils/listingHelpers";
+import {
+  invalidatePublicListingViewCount,
+  usePublicListingViewCounts,
+} from "../../hooks/usePublicListingViewCounts";
+import { formatFullPageWeeklyViews } from "../../utils/publicViewLabels";
 
 function ListingDetailsPage() {
   const { listingId } = useParams();
+  const location = useLocation();
+  const analyticsSource = location.state?.analyticsSource || "direct";
+  const trackedListingViewKey = useRef("");
 
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -57,6 +70,16 @@ function ListingDetailsPage() {
   const [reporterPhone, setReporterPhone] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportSuccess, setReportSuccess] = useState(false);
+  const [viewCountRefreshKey, setViewCountRefreshKey] = useState(0);
+
+  const publicCountListingId = listing?.id || listingId || "";
+  const { countsByListingId } = usePublicListingViewCounts(
+    listing ? [publicCountListingId] : [],
+    viewCountRefreshKey
+  );
+  const publicWeeklyViewText = formatFullPageWeeklyViews(
+    countsByListingId[publicCountListingId]
+  );
 
   useEffect(() => {
     async function loadListing() {
@@ -73,11 +96,25 @@ function ListingDetailsPage() {
         setListing(data);
         setActiveImageIndex(0);
 
-        trackListingInteraction("view_details", data, "views").catch(
-          (error) => {
-            console.error("View analytics failed:", error);
-          }
-        );
+        trackSessionStart(analyticsSource).catch((error) => {
+          console.warn("Session analytics failed:", error);
+        });
+
+        const viewKey = `${listingId}:${analyticsSource}`;
+
+        if (trackedListingViewKey.current !== viewKey) {
+          trackedListingViewKey.current = viewKey;
+          trackListingView(data, analyticsSource)
+            .then((result) => {
+              if (result?.ok) {
+                invalidatePublicListingViewCount(data.id || listingId);
+                setViewCountRefreshKey((key) => key + 1);
+              }
+            })
+            .catch((error) => {
+              console.error("View analytics failed:", error);
+            });
+        }
       } catch (error) {
         console.error(error);
         setNotLive(true);
@@ -87,7 +124,7 @@ function ListingDetailsPage() {
     }
 
     loadListing();
-  }, [listingId]);
+  }, [listingId, analyticsSource]);
 
   if (loading) {
     return (
@@ -153,7 +190,9 @@ function ListingDetailsPage() {
   });
 
   function handleAnalyticsClick(eventType, metricKey) {
-    trackListingInteraction(eventType, listing, metricKey).catch((error) => {
+    trackListingInteraction(eventType, listing, metricKey, {
+      source: "listing_details",
+    }).catch((error) => {
       console.error("Analytics click failed:", error);
     });
   }
@@ -182,7 +221,8 @@ function ListingDetailsPage() {
       await trackListingInteraction(
         "callback_request",
         listing,
-        "callbackRequests"
+        "callbackRequests",
+        { source: "listing_details" }
       ).catch((error) => {
         console.error("Callback analytics failed:", error);
       });
@@ -221,6 +261,12 @@ function ListingDetailsPage() {
         reason: reportReason,
         message: reportMessage.trim(),
         reporterPhone: reporterPhone.trim(),
+      });
+
+      trackListingInteraction("report_listing", listing, "reports", {
+        source: "listing_details",
+      }).catch((error) => {
+        console.error("Report analytics failed:", error);
       });
 
       setReportSuccess(true);
@@ -340,6 +386,13 @@ function ListingDetailsPage() {
             {listing.area || "Area not added"}
             {nearbyText ? ` · Near ${nearbyText}` : ""}
           </p>
+
+          {publicWeeklyViewText && (
+            <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-slate-500">
+              <Eye size={16} className="shrink-0 text-slate-400" />
+              <span>{publicWeeklyViewText}</span>
+            </p>
+          )}
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">

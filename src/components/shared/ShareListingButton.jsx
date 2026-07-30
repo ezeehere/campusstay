@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { trackListingInteraction } from "../../firebase/analytics";
 
+const RUPEE = "\u20B9";
+
 function ShareListingButton({
   listing,
   variant = "icon",
@@ -19,7 +21,9 @@ function ShareListingButton({
     event?.stopPropagation?.();
 
     try {
-      await trackListingInteraction("share_click", listing, "shareClicks");
+      await trackListingInteraction("share_click", listing, "shareClicks", {
+        source: getShareSource(),
+      });
     } catch (error) {
       console.error("Share analytics failed:", error);
     }
@@ -70,6 +74,14 @@ function ShareListingButton({
   );
 }
 
+function getShareSource() {
+  if (window.location.pathname.startsWith("/listing/")) {
+    return "listing_details";
+  }
+
+  return "unknown";
+}
+
 function buildShareText(listing) {
   const rent = listing.startingRent || listing.rent || 0;
   const seatsLeft = getTotalSeatsLeft(listing);
@@ -87,7 +99,7 @@ function buildShareText(listing) {
     "",
     listing.name || "PG/Room listing",
     listing.area ? `Area: ${listing.area}` : "",
-    rent ? `Rent starts from ₹${rent}/month` : "",
+    rent ? `Rent starts from ${RUPEE}${rent}/month` : "",
     seatsLeft > 0 ? `Seats left: ${seatsLeft}` : "Currently fully booked",
     nearbyText ? `Near: ${nearbyText}` : "",
     `Food: ${foodText}`,

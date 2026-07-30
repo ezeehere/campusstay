@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   ArrowLeft,
@@ -14,6 +14,8 @@ import {
   getSavedListings,
   unsaveListing,
 } from "../../firebase/savedListings";
+import { usePublicListingViewCounts } from "../../hooks/usePublicListingViewCounts";
+import { formatPublicWeeklyViews } from "../../utils/publicViewLabels";
 
 const RUPEE = "\u20B9";
 const DOT = "\u00B7";
@@ -45,13 +47,21 @@ function StudentSavedListings() {
     return () => unsubscribe();
   }, []);
 
+  const savedListingIds = useMemo(
+    () => savedListings.map((item) => item.listingId).filter(Boolean),
+    [savedListings]
+  );
+  const { countsByListingId } = usePublicListingViewCounts(savedListingIds);
+
   function handleViewDetails(savedItem) {
     if (!savedItem?.listingId) {
       alert("Listing details are not available.");
       return;
     }
 
-    navigate(`/listing/${savedItem.listingId}`);
+    navigate(`/listing/${savedItem.listingId}`, {
+      state: { analyticsSource: "student_saved" },
+    });
   }
 
   async function handleRemove(savedItem) {
@@ -166,6 +176,15 @@ function StudentSavedListings() {
                       <p className="mt-1 line-clamp-1 text-sm text-slate-500">
                         {item.area} {DOT} {item.type}
                       </p>
+
+                      {formatPublicWeeklyViews(countsByListingId[item.listingId]) && (
+                        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold leading-5 text-slate-500">
+                          <Eye size={14} className="shrink-0 text-slate-400" />
+                          <span className="line-clamp-1">
+                            {formatPublicWeeklyViews(countsByListingId[item.listingId])}
+                          </span>
+                        </p>
+                      )}
                     </div>
 
                     <span className="shrink-0 rounded-full bg-[#FFF4D8] px-3 py-1 text-xs font-bold text-[#8A5A00]">

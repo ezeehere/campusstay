@@ -12,7 +12,7 @@ import {
 
 import { auth, db } from "./config";
 import {
-  decrementListingAnalytics,
+  trackAnalyticsEvent,
   trackListingInteraction,
 } from "./analytics";
 
@@ -94,7 +94,7 @@ export async function saveListing(studentId, listing) {
   );
 
   try {
-    await trackListingInteraction("save", listing, "saves");
+    await trackListingInteraction("save_listing", listing, "saves");
   } catch (error) {
     console.warn("Saved listing, but analytics failed:", error);
   }
@@ -108,7 +108,11 @@ export async function unsaveListing(studentId, listingId) {
   await deleteDoc(saveRef);
 
   try {
-    await decrementListingAnalytics(listingId, "saves");
+    await trackAnalyticsEvent({
+      eventType: "unsave_listing",
+      listingId,
+      source: "unknown",
+    });
   } catch (error) {
     console.warn("Removed saved listing, but analytics failed:", error);
   }

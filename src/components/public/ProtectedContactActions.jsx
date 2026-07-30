@@ -27,7 +27,9 @@ function ProtectedContactActions({ listing }) {
   });
 
   function handleAnalyticsClick(eventType, metricKey) {
-    trackListingInteraction(eventType, listing, metricKey).catch((error) => {
+    trackListingInteraction(eventType, listing, metricKey, {
+      source: "listing_details",
+    }).catch((error) => {
       console.error("Contact analytics failed:", error);
     });
   }

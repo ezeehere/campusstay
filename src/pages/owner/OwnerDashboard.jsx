@@ -354,6 +354,14 @@ function OwnerDashboard() {
 
             <div className="grid grid-cols-2 gap-2 sm:flex">
               <Link
+                to="/owner/analytics"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
+              >
+                <BarChart3 size={16} />
+                Analytics
+              </Link>
+
+              <Link
                 to="/check-status"
                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
               >
@@ -372,7 +380,7 @@ function OwnerDashboard() {
           </div>
         </header>
 
-        <section className="mt-4 grid gap-3 md:grid-cols-2">
+        <section className="mt-4 grid gap-3 md:grid-cols-3">
           <Link
             to="/submit-listing"
             className="rounded-[1.5rem] border border-[#E8DFD2] bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-5"
@@ -387,6 +395,23 @@ function OwnerDashboard() {
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
               Add property details, room options, photos, facilities, and contact.
+            </p>
+          </Link>
+
+          <Link
+            to="/owner/analytics"
+            className="rounded-[1.5rem] border border-[#E8DFD2] bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:p-5"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F1FAF7] text-[#1E5B4F]">
+              <BarChart3 size={22} />
+            </div>
+
+            <h2 className="mt-4 text-xl font-bold text-[#1F2933]">
+              Analytics
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Check listing views, contact clicks, saves, requests, and simple insights.
             </p>
           </Link>
 
@@ -1239,3 +1264,4 @@ function LeadInfo({ label, value }) {
 }
 
 export default OwnerDashboard;
+

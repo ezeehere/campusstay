@@ -1,7 +1,7 @@
 export const launchData = {
   title: "JIST · JEC",
   description: "Verified student rooms and PGs across major campus zones in Jorhat, Assam.",
-  badges: ["PG near JIST", "PG near JEC", "Rooms in Jorhat", "Sotai Zone"]
+  badges: ["PG near JIST", "PG near JEC", "Rooms in Jorhat", "PG in Jorhat", "Sotai Zone"]
 };
 
 

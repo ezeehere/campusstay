@@ -107,12 +107,12 @@ export async function getAdminCustomerAnalytics() {
 
     const studentLeads = leads.filter((lead) => lead.studentId === studentId);
 
-    const viewEvents = studentEvents.filter(
-      (event) => event.eventType === "view_details"
+    const viewEvents = studentEvents.filter((event) =>
+      ["listing_view", "view_details"].includes(event.eventType)
     );
 
-    const saveEvents = studentEvents.filter(
-      (event) => event.eventType === "save"
+    const saveEvents = studentEvents.filter((event) =>
+      ["save_listing", "save"].includes(event.eventType)
     );
 
     const callEvents = studentEvents.filter(

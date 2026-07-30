@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BedDouble,
+  Eye,
   MapPin,
   Route,
 } from "lucide-react";
@@ -10,7 +11,12 @@ import ShareListingButton from "../shared/ShareListingButton";
 import { getCloudinaryOptimizedUrl } from "../../utils/cloudinaryImage";
 import { getBestInstitutionDistanceInfo } from "../../utils/listingHelpers";
 
-function ListingCard({ listing, onViewDetails, selectedInstitutionId }) {
+function ListingCard({
+  listing,
+  onViewDetails,
+  selectedInstitutionId,
+  publicViewLabel,
+}) {
   const images = Array.isArray(listing.images) ? listing.images : [];
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -204,6 +210,13 @@ function ListingCard({ listing, onViewDetails, selectedInstitutionId }) {
             <Route size={14} className="mt-0.5 shrink-0 text-[#1E5B4F]" />
             <p className="line-clamp-2">{distanceInfo.label}</p>
           </div>
+        )}
+
+        {publicViewLabel && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold leading-5 text-slate-500">
+            <Eye size={14} className="shrink-0 text-slate-400" />
+            <span className="line-clamp-1">{publicViewLabel}</span>
+          </p>
         )}
         <div className="mt-3 rounded-3xl bg-[#F8F8F8] p-3">
           <div className="mb-2 flex items-center justify-between gap-2">

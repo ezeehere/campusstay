@@ -1,20 +1,47 @@
 import {
-  addDoc,
-  collection,
-  doc,
-  increment,
-  serverTimestamp,
-  updateDoc,
-} from "firebase/firestore";
+  trackAnalyticsEvent as trackClientAnalyticsEvent,
+  trackListingView,
+  trackSessionStart,
+} from "../utils/analyticsClient";
 
-import { auth, db } from "./config";
+const EVENT_TYPE_ALIASES = {
+  view_details: "listing_view",
+  view_listing: "listing_view",
+  listing_viewed: "listing_view",
+  save: "save_listing",
+  listing_saved: "save_listing",
+};
 
-function getUserRole() {
-  if (!auth.currentUser) return "guest";
+const METRIC_EVENT_TYPES = {
+  views: "listing_view",
+  callClicks: "call_click",
+  whatsappClicks: "whatsapp_click",
+  mapClicks: "map_click",
+  shareClicks: "share_click",
+  saves: "save_listing",
+  callbackRequests: "callback_request",
+  contactRequests: "contact_request",
+  reports: "report_listing",
+};
 
-  // Keep it simple for analytics.
-  // Exact role can be handled elsewhere if needed.
-  return "student";
+function normalizeEventType(eventType, metricKey) {
+  const cleanEventType = String(eventType || "").trim();
+
+  if (EVENT_TYPE_ALIASES[cleanEventType]) {
+    return EVENT_TYPE_ALIASES[cleanEventType];
+  }
+
+  if (cleanEventType) return cleanEventType;
+
+  return METRIC_EVENT_TYPES[metricKey] || "";
+}
+
+function getListingId(listing) {
+  return listing?.id || listing?.listingId || listing?.docId || "";
+}
+
+function getSource(extraData = {}) {
+  return extraData.source || "unknown";
 }
 
 export async function logAnalyticsEvent(
@@ -23,45 +50,54 @@ export async function logAnalyticsEvent(
   metricKey,
   extraData = {}
 ) {
-  if (!listing?.id || !eventType) return;
+  const normalizedEventType = normalizeEventType(eventType, metricKey);
 
-  await addDoc(collection(db, "analyticsEvents"), {
-    eventType,
-    metricKey: metricKey || eventType,
+  if (!normalizedEventType) return { ok: false, skipped: true };
 
-    listingId: listing.id,
-    listingName: listing.name || "",
-    area: listing.area || "",
-    rent: Number(listing.startingRent || listing.rent || 0),
-    ownerId: listing.ownerId || "",
-
-    userId: auth.currentUser?.uid || null,
-    userRole: getUserRole(),
-
-    metadata: extraData || {},
-    createdAt: serverTimestamp(),
+  return trackClientAnalyticsEvent({
+    eventType: normalizedEventType,
+    listing,
+    listingId: getListingId(listing),
+    source: getSource(extraData),
+    metadata: extraData,
   });
 }
 
-export async function incrementListingAnalytics(listingId, metricKey) {
-  if (!listingId || !metricKey) return;
+export async function incrementListingAnalytics(
+  listingId,
+  metricKey,
+  extraData = {}
+) {
+  const normalizedEventType = normalizeEventType("", metricKey);
 
-  const listingRef = doc(db, "listings", listingId);
+  if (!listingId || !normalizedEventType) {
+    return { ok: false, skipped: true };
+  }
 
-  await updateDoc(listingRef, {
-    [`analytics.${metricKey}`]: increment(1),
-    updatedAt: serverTimestamp(),
+  return trackClientAnalyticsEvent({
+    eventType: normalizedEventType,
+    listingId,
+    source: getSource(extraData),
+    metadata: extraData,
   });
 }
 
-export async function decrementListingAnalytics(listingId, metricKey) {
-  if (!listingId || !metricKey) return;
+export async function decrementListingAnalytics(
+  listingId,
+  metricKey,
+  extraData = {}
+) {
+  if (!listingId) return { ok: false, skipped: true };
 
-  const listingRef = doc(db, "listings", listingId);
+  const normalizedEventType = metricKey === "saves" ? "unsave_listing" : "";
 
-  await updateDoc(listingRef, {
-    [`analytics.${metricKey}`]: increment(-1),
-    updatedAt: serverTimestamp(),
+  if (!normalizedEventType) return { ok: false, skipped: true };
+
+  return trackClientAnalyticsEvent({
+    eventType: normalizedEventType,
+    listingId,
+    source: getSource(extraData),
+    metadata: extraData,
   });
 }
 
@@ -71,17 +107,17 @@ export async function trackListingInteraction(
   metricKey,
   extraData = {}
 ) {
-  if (!listing?.id) return;
+  const normalizedEventType = normalizeEventType(eventType, metricKey);
 
-  try {
-    await logAnalyticsEvent(eventType, listing, metricKey, extraData);
-  } catch (error) {
-    console.warn("Analytics event log failed:", error);
-  }
+  if (!normalizedEventType) return { ok: false, skipped: true };
 
-  try {
-    await incrementListingAnalytics(listing.id, metricKey);
-  } catch (error) {
-    console.warn("Listing analytics counter failed:", error);
-  }
+  return trackClientAnalyticsEvent({
+    eventType: normalizedEventType,
+    listing,
+    listingId: getListingId(listing),
+    source: getSource(extraData),
+    metadata: extraData,
+  });
 }
+
+export { trackAnalyticsEvent, trackListingView, trackSessionStart } from "../utils/analyticsClient";

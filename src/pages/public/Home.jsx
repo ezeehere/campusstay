@@ -17,9 +17,12 @@ import {
 } from "../../config/institutions";
 import { admissionCampaign } from "../../config/admissionCampaign";
 import { getApprovedListings } from "../../firebase/listings";
+import { trackSessionStart } from "../../firebase/analytics";
+import { usePublicListingViewCounts } from "../../hooks/usePublicListingViewCounts";
 import { getListingId, getNearbyText } from "../../utils/listingHelpers";
 
 import { sortListingsByOption } from "../../utils/listingScore";
+import { formatPublicWeeklyViews } from "../../utils/publicViewLabels";
 
 import {
   genderFilters,
@@ -68,6 +71,12 @@ function Home() {
   }, []);
 
   useEffect(() => {
+    trackSessionStart("home").catch((error) => {
+      console.warn("Session analytics failed:", error);
+    });
+  }, []);
+
+  useEffect(() => {
     async function loadApprovedListings() {
       try {
         setLoading(true);
@@ -88,7 +97,10 @@ function Home() {
 
     if (!openListingId) return;
 
-    navigate(`/listing/${openListingId}`, { replace: true });
+    navigate(`/listing/${openListingId}`, {
+      replace: true,
+      state: { analyticsSource: "home" },
+    });
   }, [searchParams, navigate]);
 
   function handleViewListing(listing) {
@@ -99,7 +111,7 @@ function Home() {
       return;
     }
 
-    navigate(`/listing/${listingId}`);
+    navigate(`/listing/${listingId}`, { state: { analyticsSource: "home" } });
   }
 
   const areaFilters = useMemo(() => {
@@ -175,6 +187,11 @@ function Home() {
   ]);
 
   const visibleListings = filteredListings.slice(0, visibleCount);
+  const visibleListingIds = useMemo(
+    () => visibleListings.map((listing) => getListingId(listing)).filter(Boolean),
+    [visibleListings]
+  );
+  const { countsByListingId } = usePublicListingViewCounts(visibleListingIds);
   const showJecUpdate = institution === "jec";
   const admissionCampaignInstitutionIds = [
     "all",
@@ -419,14 +436,21 @@ function Home() {
         ) : filteredListings.length > 0 ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleListings.map((listing) => (
-                <ListingCard
-                  key={listing.id}
-                  listing={listing}
-                  onViewDetails={() => handleViewListing(listing)}
-                  selectedInstitutionId={institution}
-                />
-              ))}
+              {visibleListings.map((listing) => {
+                const listingId = getListingId(listing);
+
+                return (
+                  <ListingCard
+                    key={listingId || listing.id}
+                    listing={listing}
+                    onViewDetails={() => handleViewListing(listing)}
+                    selectedInstitutionId={institution}
+                    publicViewLabel={formatPublicWeeklyViews(
+                      countsByListingId[listingId]
+                    )}
+                  />
+                );
+              })}
             </div>
 
             {visibleCount < filteredListings.length && (

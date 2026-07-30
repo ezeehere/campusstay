@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Eye, Heart, Loader2, Route, Trash2 } from "lucide-react";
 
 import { getSavedListings, unsaveListing } from "../../firebase/savedListings";
+import { usePublicListingViewCounts } from "../../hooks/usePublicListingViewCounts";
 import { getBestInstitutionDistanceInfo } from "../../utils/listingHelpers";
+import { formatPublicWeeklyViews } from "../../utils/publicViewLabels";
 
 const RUPEE = "\u20B9";
 const DOT = "\u00B7";
@@ -31,13 +33,21 @@ function StudentSavedTab({ studentUser, onBrowse }) {
     loadSavedListings(studentUser?.uid);
   }, [studentUser?.uid]);
 
+  const savedListingIds = useMemo(
+    () => savedListings.map((item) => item.listingId).filter(Boolean),
+    [savedListings]
+  );
+  const { countsByListingId } = usePublicListingViewCounts(savedListingIds);
+
   function handleViewDetails(savedItem) {
     if (!savedItem?.listingId) {
       alert("Listing details are not available.");
       return;
     }
 
-    navigate(`/listing/${savedItem.listingId}`);
+    navigate(`/listing/${savedItem.listingId}`, {
+      state: { analyticsSource: "student_saved" },
+    });
   }
 
   async function handleRemove(savedItem) {
@@ -134,6 +144,14 @@ function StudentSavedTab({ studentUser, onBrowse }) {
                       <p className="mt-2 flex items-start gap-1.5 text-xs font-semibold leading-5 text-slate-500">
                         <Route size={14} className="mt-0.5 shrink-0 text-[#1E5B4F]" />
                         <span className="line-clamp-2">{distanceInfo.label}</span>
+                      </p>
+                    )}
+                    {formatPublicWeeklyViews(countsByListingId[item.listingId]) && (
+                      <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold leading-5 text-slate-500">
+                        <Eye size={14} className="shrink-0 text-slate-400" />
+                        <span className="line-clamp-1">
+                          {formatPublicWeeklyViews(countsByListingId[item.listingId])}
+                        </span>
                       </p>
                     )}
                   </div>

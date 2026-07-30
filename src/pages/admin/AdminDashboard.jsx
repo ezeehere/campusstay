@@ -5,6 +5,7 @@ import { logoutAdmin } from "../../firebase/auth";
 
 import {
   AlertTriangle,
+  BarChart3,
   CheckCircle2,
   Clock,
   Eye,
@@ -235,6 +236,13 @@ function AdminDashboard() {
             >
               <Users size={16} />
               Customers
+            </Link>
+            <Link
+              to="/admin/analytics"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#E8DFD2] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-[#F6F1E8]"
+            >
+              <BarChart3 size={16} />
+              Analytics
             </Link>
 
             <button

@@ -14,7 +14,9 @@ import { trackListingInteraction } from "../../firebase/analytics";
 import { getApprovedListings } from "../../firebase/listings";
 import { getSavedListings } from "../../firebase/savedListings";
 import { watchStudentAuth } from "../../firebase/studentAuth";
+import { usePublicListingViewCounts } from "../../hooks/usePublicListingViewCounts";
 import { getBestInstitutionDistanceInfo, getListingId } from "../../utils/listingHelpers";
+import { formatPublicWeeklyViews } from "../../utils/publicViewLabels";
 import SaveListingButton from "./SaveListingButton";
 import ShareListingButton from "../shared/ShareListingButton";
 
@@ -465,6 +467,7 @@ function StudentListingSection({ profile, activeView = "forYou", visible = true 
   }, [listings, activeFilters, sortBy, profile]);
   const savedListingIds = new Set(savedListings.map((item) => item.listingId));
   const isForYouView = activeView === "forYou";
+  const analyticsSource = isForYouView ? "student_for_you" : "student_browse";
   const visibleRecommendedListings = recommendedListings.slice(
     0,
     recommendedVisibleCount
@@ -473,6 +476,11 @@ function StudentListingSection({ profile, activeView = "forYou", visible = true 
   const currentListings = isForYouView
     ? visibleRecommendedListings
     : visibleBrowseListings;
+  const currentListingIds = useMemo(
+    () => currentListings.map((listing) => getListingId(listing)).filter(Boolean),
+    [currentListings]
+  );
+  const { countsByListingId } = usePublicListingViewCounts(currentListingIds);
   const totalCurrentListings = isForYouView
     ? recommendedListings.length
     : filteredListings.length;
@@ -515,7 +523,7 @@ function StudentListingSection({ profile, activeView = "forYou", visible = true 
       return;
     }
 
-    navigate(`/listing/${listingId}`);
+    navigate(`/listing/${listingId}`, { state: { analyticsSource } });
   }
 
   function handleLoadMore() {
@@ -683,6 +691,10 @@ function StudentListingSection({ profile, activeView = "forYou", visible = true 
                   saved={savedListingIds.has(listingId)}
                   onView={() => handleViewDetails(listing)}
                   selectedInstitutionId={institution}
+                  analyticsSource={analyticsSource}
+                  publicViewLabel={formatPublicWeeklyViews(
+                    countsByListingId[listingId]
+                  )}
                 />
               );
             })}
@@ -726,7 +738,13 @@ function FilterSelect({ label, value, onChange, options }) {
   );
 }
 
-function StudentListingCard({ listing, onView, selectedInstitutionId }) {
+function StudentListingCard({
+  listing,
+  onView,
+  selectedInstitutionId,
+  analyticsSource,
+  publicViewLabel,
+}) {
   const images = Array.isArray(listing.images) ? listing.images : [];
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
@@ -846,6 +864,12 @@ function StudentListingCard({ listing, onView, selectedInstitutionId }) {
             <span className="line-clamp-2">{distanceInfo.label}</span>
           </p>
         )}
+        {publicViewLabel && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold leading-5 text-slate-500">
+            <Eye size={14} className="shrink-0 text-slate-400" />
+            <span className="line-clamp-1">{publicViewLabel}</span>
+          </p>
+        )}
         <div className="mt-3 grid grid-cols-3 gap-2">
           <CompactInfo label="Seats" value={seatsLeft > 0 ? `${seatsLeft} left` : "Full"} />
           <CompactInfo label="Food" value={foodIncluded ? "Yes" : "No"} />
@@ -882,7 +906,8 @@ function StudentListingCard({ listing, onView, selectedInstitutionId }) {
                 trackListingInteraction(
                   "call_click",
                   listing,
-                  "callClicks"
+                  "callClicks",
+                  { source: analyticsSource }
                 ).catch((error) => {
                   console.error("Call analytics failed:", error);
                 });

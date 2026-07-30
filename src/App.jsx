@@ -1,4 +1,4 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 
 import RoleRedirect from "./components/common/RoleRedirect";
 import SubmitListing from "./pages/public/SubmitListing";
@@ -7,6 +7,7 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ProtectedAdminRoute from "./components/admin/ProtectedAdminRoute";
 import AdminReports from "./pages/admin/AdminReports";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import ProtectedStudentRoute from "./components/student/ProtectedStudentRoute";
 import StudentLogin from "./pages/student/StudentLogin";
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -14,6 +15,7 @@ import StudentSavedListings from "./pages/student/StudentSavedListings";
 import ProtectedOwnerRoute from "./components/owner/ProtectedOwnerRoute";
 import OwnerLogin from "./pages/owner/OwnerLogin";
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
+import OwnerAnalytics from "./pages/owner/OwnerAnalytics";
 import AdminCustomers from "./pages/admin/AdminCustomers";
 import ListingDetailsPage from "./pages/public/ListingDetailsPage";
 import Terms from "./pages/public/Terms";
@@ -60,12 +62,28 @@ function App() {
             </ProtectedOwnerRoute>
           }
         />
+        <Route
+          path="/owner/analytics"
+          element={
+            <ProtectedOwnerRoute>
+              <OwnerAnalytics />
+            </ProtectedOwnerRoute>
+          }
+        />
 
         <Route
           path="/admin/reports"
           element={
             <ProtectedAdminRoute>
               <AdminReports />
+            </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/admin/analytics"
+          element={
+            <ProtectedAdminRoute>
+              <AdminAnalytics />
             </ProtectedAdminRoute>
           }
         />
@@ -93,5 +111,6 @@ function App() {
 }
 
 export default App;
+
 
 
