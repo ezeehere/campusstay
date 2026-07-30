@@ -11,7 +11,7 @@ export const teamMembers = [
   {
     name: "CampusStay India",
     role: "Helpline & Support",
-    email: "ezazstudy@gmail.com", 
+    email: "campusstayindia@gmail.com", 
     instagram: "https://www.instagram.com/campusstay_india/",
   }
 ];
