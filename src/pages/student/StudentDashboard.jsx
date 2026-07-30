@@ -20,7 +20,7 @@ import {
 import StudentListingSection from "../../components/student/StudentListingSection";
 import StudentSavedTab from "../../components/student/StudentSavedTab";
 import StudentProfileTab from "../../components/student/StudentProfileTab";
-import { institutions } from "../../config/institutions";
+import { findInstitution, institutions } from "../../config/institutions";
 import { PRIVACY_VERSION, TERMS_VERSION } from "../../config/legal";
 const RUPEE = "\u20B9";
 const DOT = "\u00B7";
@@ -61,27 +61,8 @@ function getSavedPreferredAreas(profile) {
   return [];
 }
 
-function normalizeInstitutionValue(value) {
-  return String(value || "").toLowerCase().trim();
-}
-
 function getInstitutionFromValue(value) {
-  const cleanValue = normalizeInstitutionValue(value);
-
-  if (!cleanValue) return null;
-
-  return (
-    institutions.find((institution) => {
-      return [
-        institution.id,
-        institution.shortName,
-        institution.fullName,
-        institution.heroLabel,
-      ]
-        .map(normalizeInstitutionValue)
-        .includes(cleanValue);
-    }) || null
-  );
+  return findInstitution(value);
 }
 
 function getInstitutionDisplay(data) {

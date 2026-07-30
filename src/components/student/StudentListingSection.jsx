@@ -15,7 +15,9 @@ import { getApprovedListings } from "../../firebase/listings";
 import { getSavedListings } from "../../firebase/savedListings";
 import { watchStudentAuth } from "../../firebase/studentAuth";
 import { usePublicListingViewCounts } from "../../hooks/usePublicListingViewCounts";
+import { listingMatchesInstitution as listingMatchesConfiguredInstitution } from "../../config/institutions";
 import { getBestInstitutionDistanceInfo, getListingId } from "../../utils/listingHelpers";
+import { institutionFilters as sharedInstitutionFilters } from "../../utils/filterConstants";
 import { formatPublicWeeklyViews } from "../../utils/publicViewLabels";
 import SaveListingButton from "./SaveListingButton";
 import ShareListingButton from "../shared/ShareListingButton";
@@ -44,13 +46,7 @@ const foodFilters = [
   { label: "Without Food", value: "not_included" },
 ];
 
-const institutionFilters = [
-  { label: "All Institutions", value: "all" },
-  { label: "JIST", value: "JIST" },
-  { label: "JEC", value: "JEC" },
-  { label: "Kaziranga ITI", value: "Kaziranga ITI" },
-  { label: "Ayush Pharmacy", value: "Ayush Pharmacy" },
-];
+const institutionFilters = sharedInstitutionFilters;
 
 const sortOptions = [
   { label: "Recommended", value: "recommended" },
@@ -235,25 +231,7 @@ function normalizeFilterText(value) {
 }
 
 function listingMatchesInstitution(listing, selectedInstitution) {
-  if (selectedInstitution === "all") return true;
-
-  const cleanSelectedInstitution = normalizeFilterText(selectedInstitution);
-  const listingInstitutions = [
-    listing.institutionId,
-    listing.nearbyCollege,
-    listing.nearbyInstitutionText,
-    ...getNearbyInstitutions(listing),
-  ]
-    .map(normalizeFilterText)
-    .filter(Boolean);
-
-  return listingInstitutions.some((institution) => {
-    return (
-      institution === cleanSelectedInstitution ||
-      institution.includes(cleanSelectedInstitution) ||
-      cleanSelectedInstitution.includes(institution)
-    );
-  });
+  return listingMatchesConfiguredInstitution(listing, selectedInstitution);
 }
 
 function getSearchableListingText(listing) {
