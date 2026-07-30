@@ -1,6 +1,11 @@
 [build]
-  command = "npm run build"
-  publish = "dist"
+  command = "npm run netlify:functions:check"
+  publish = "netlify-public"
+
+[build.environment]
+  # These values are public identifiers/origins that may appear in docs or source.
+  # Keep FIREBASE_PRIVATE_KEY, FIREBASE_CLIENT_EMAIL, and ANALYTICS_HASH_SECRET scanned.
+  SECRETS_SCAN_OMIT_KEYS = "ALLOWED_ORIGIN,FIREBASE_PROJECT_ID"
 
 [functions]
   directory = "netlify/functions"

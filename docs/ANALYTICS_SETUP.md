@@ -38,12 +38,30 @@ FIREBASE_PROJECT_ID=your-firebase-project-id
 FIREBASE_CLIENT_EMAIL=your-service-account-client-email
 FIREBASE_PRIVATE_KEY=your-service-account-private-key
 ANALYTICS_HASH_SECRET=long-random-secret
-ALLOWED_ORIGIN=https://campusstay.in,https://www.campusstay.in
+ALLOWED_ORIGIN=comma-separated-approved-web-origins
 ```
 
-`FIREBASE_PRIVATE_KEY` may contain escaped newlines. The server converts `\\n` to real newlines before initializing Firebase Admin.
+`FIREBASE_PRIVATE_KEY` may contain escaped newlines. The server converts `\n` to real newlines before initializing Firebase Admin.
+
+`ANALYTICS_HASH_SECRET` is not written in this repository. Generate a long random value locally and paste it into Netlify environment variables only:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 Never put these values in Vite env vars, source code, docs, or committed `.env` files.
+
+## Netlify secrets scanning
+
+Netlify compares configured environment variable values against repository files and build output. This can fail when a public identifier, such as a Firebase project ID or allowed web origin, appears in source or docs.
+
+`netlify.toml` omits only these non-secret keys from Netlify secrets scanning:
+
+```text
+ALLOWED_ORIGIN,FIREBASE_PROJECT_ID
+```
+
+Do not omit `FIREBASE_PRIVATE_KEY`, `FIREBASE_CLIENT_EMAIL`, or `ANALYTICS_HASH_SECRET`. If Netlify reports one of those secret values in the repo or build output, remove it, rotate the credential, and deploy again.
 
 ## Firebase Admin SDK
 
@@ -228,7 +246,7 @@ Use Netlify Functions for the active analytics backend.
 
 1. Create or connect a Netlify site for the analytics API.
 2. Add the environment variables listed above in Netlify.
-3. Deploy from this repo with `netlify.toml`.
+3. Deploy from this repo with `netlify.toml`. Netlify validates and deploys functions only; the Vite frontend build stays on Vercel.
 4. Copy the functions base URL into the Vercel frontend env var:
 
 ```bash
@@ -239,20 +257,16 @@ VITE_ANALYTICS_API_BASE_URL=https://YOUR-NETLIFY-SITE.netlify.app/.netlify/funct
 
 ## Local testing
 
-Run the frontend build:
-
-```bash
-npm run build
-```
-
 Validate Netlify function syntax:
 
 ```bash
-node --check netlify/functions/_analytics-core.cjs
-node --check netlify/functions/record-analytics-event.cjs
-node --check netlify/functions/public-listing-view-counts.cjs
-node --check netlify/functions/owner-analytics.cjs
-node --check netlify/functions/admin-analytics.cjs
+npm run netlify:functions:check
+```
+
+Run the frontend build locally or in Vercel:
+
+```bash
+npm run build
 ```
 
 Optional Netlify local dev, if the Netlify CLI is installed and env vars are available:
