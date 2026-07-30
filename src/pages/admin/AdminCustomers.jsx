@@ -257,12 +257,12 @@ function AdminCustomers() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:min-w-[520px]">
-                            <TopStat label="Students" value={totals.students} />
-                            <TopStat label="Saved" value={totals.saved} />
-                            <TopStat label="Views" value={totals.views} />
-                            <TopStat label="Calls" value={totals.calls} />
-                            <TopStat label="WhatsApp" value={totals.whatsapp} />
-                            <TopStat label="Leads" value={totals.leads} />
+                            <TopStat label="Students" value={totals.students} icon={<UserRound size={14} />} />
+                            <TopStat label="Saved" value={totals.saved} icon={<Heart size={14} />} />
+                            <TopStat label="Views" value={totals.views} icon={<Eye size={14} />} />
+                            <TopStat label="Calls" value={totals.calls} icon={<Phone size={14} />} />
+                            <TopStat label="WhatsApp" value={totals.whatsapp} icon={<MessageCircle size={14} />} />
+                            <TopStat label="Leads" value={totals.leads} icon={<Phone size={14} />} />
                         </div>
                     </div>
                 </header>
@@ -303,7 +303,7 @@ function AdminCustomers() {
                             </p>
                         </div>
                     ) : (
-                        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        <div className="mt-3 grid gap-2 sm:mt-4 sm:gap-3 md:grid-cols-2 xl:grid-cols-3">
                             {filteredCustomers.map((customer) => (
                                 <CustomerCard
                                     key={customer.id}
@@ -328,12 +328,17 @@ function AdminCustomers() {
     );
 }
 
-function TopStat({ label, value }) {
+function TopStat({ label, value, icon }) {
     return (
-        <div className="rounded-2xl bg-white/10 p-2.5 sm:p-3">
-            <p className="text-xs font-bold uppercase tracking-wide text-white/60">
-                {label}
-            </p>
+        <div className="rounded-2xl bg-white/10 p-2 sm:p-3">
+            <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white sm:h-7 sm:w-7">
+                    {icon}
+                </span>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-white/60 sm:text-xs">
+                    {label}
+                </p>
+            </div>
             <p className="mt-1 text-xl font-bold text-white sm:text-2xl">{value}</p>
         </div>
     );

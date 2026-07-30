@@ -301,7 +301,7 @@ function AdminDashboard() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 lg:grid-cols-5">
           <StatCard
             title="Total listings"
             value={totalListings}
@@ -746,24 +746,24 @@ function AdminDashboard() {
 
 function StatCard({ title, value, icon }) {
   return (
-    <div className="rounded-[1.7rem] border border-[#E8DFD2] bg-white p-5 shadow-sm">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1E5B4F] text-white">
+    <div className="rounded-[1.25rem] border border-[#E8DFD2] bg-white p-3 shadow-sm sm:rounded-[1.7rem] sm:p-5">
+      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E5B4F] text-white sm:mb-4 sm:h-11 sm:w-11 sm:rounded-2xl">
         {icon}
       </div>
 
-      <p className="text-sm font-semibold text-slate-500">{title}</p>
-      <p className="mt-1 text-3xl font-bold text-[#070B1F]">{value}</p>
+      <p className="text-xs font-semibold text-slate-500 sm:text-sm">{title}</p>
+      <p className="mt-1 text-2xl font-bold text-[#070B1F] sm:text-3xl">{value}</p>
     </div>
   );
 }
 
 function HeroMiniStat({ label, value }) {
   return (
-    <div className="rounded-3xl bg-white/10 p-4">
-      <p className="text-xs font-bold uppercase tracking-wide text-white/60">
+    <div className="rounded-2xl bg-white/10 p-3 sm:rounded-3xl sm:p-4">
+      <p className="text-[10px] font-bold uppercase tracking-wide text-white/60 sm:text-xs">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-bold text-white">{value}</p>
+      <p className="mt-1 text-xl font-bold text-white sm:text-2xl">{value}</p>
     </div>
   );
 }
