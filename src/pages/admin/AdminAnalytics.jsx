@@ -73,6 +73,8 @@ function AdminAnalytics() {
   const [range, setRange] = useState("7d");
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -80,12 +82,35 @@ function AdminAnalytics() {
     async function loadAnalytics() {
       try {
         setLoading(true);
+        setErrorMessage("");
         const data = await getAdminWebsiteAnalytics(range);
 
         if (active) setAnalytics(data);
       } catch (error) {
-        console.error("Admin analytics failed:", error);
-        alert("Could not load website analytics.");
+        if (import.meta.env.DEV) {
+          console.error("getAdminAnalytics failed:", {
+            code: error?.code,
+            message: error?.message,
+            details: error?.details,
+            error,
+          });
+        } else {
+          console.error(
+            "getAdminAnalytics failed:",
+            error?.code || error?.message || error
+          );
+        }
+
+        if (active) {
+          setAnalytics(null);
+          setErrorMessage(
+            (error?.status === 403 || error?.code === "permission-denied")
+              ? "Your account does not have admin analytics access."
+              : (error?.status === 401 || error?.code === "unauthenticated")
+                ? "Please sign in again to view website analytics."
+                : "Website analytics could not be loaded. Please try again."
+          );
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -96,7 +121,7 @@ function AdminAnalytics() {
     return () => {
       active = false;
     };
-  }, [range]);
+  }, [range, retryKey]);
 
   const summaryCards = useMemo(() => {
     const summary = analytics?.summary || {};
@@ -196,6 +221,11 @@ function AdminAnalytics() {
             <Loader2 className="animate-spin" size={20} />
             Loading analytics...
           </section>
+        ) : errorMessage ? (
+          <AnalyticsError
+            message={errorMessage}
+            onRetry={() => setRetryKey((key) => key + 1)}
+          />
         ) : (
           <>
             <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -268,6 +298,32 @@ function AdminAnalytics() {
         )}
       </div>
     </main>
+  );
+}
+
+function AnalyticsError({ message, onRetry }) {
+  return (
+    <section className="mt-5 rounded-[1.5rem] border border-red-200 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-red-700">
+            Analytics could not be loaded
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">
+            If this keeps happening, check whether the callable function is deployed in the same Firebase region as the app.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#1E5B4F] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#123C35]"
+        >
+          Retry
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -594,3 +650,9 @@ function EmptyState({ text }) {
 }
 
 export default AdminAnalytics;
+
+
+
+
+
+

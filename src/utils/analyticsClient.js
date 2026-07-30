@@ -1,7 +1,5 @@
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { app } from "../firebase/config";
+import { postAnalyticsApi } from "./analyticsApi";
 
-const FUNCTIONS_REGION = "asia-south1";
 const VISITOR_ID_KEY = "campusstay_visitor_id";
 const SESSION_ID_KEY = "campusstay_session_id";
 const SESSION_STARTED_KEY = "campusstay_session_started";
@@ -9,12 +7,6 @@ const SESSION_CAMPAIGN_KEY = "campusstay_session_campaign";
 
 let fallbackVisitorId = "";
 let fallbackSessionId = "";
-
-const functions = getFunctions(app, FUNCTIONS_REGION);
-const recordAnalyticsEventCallable = httpsCallable(
-  functions,
-  "recordAnalyticsEvent"
-);
 
 function createRandomId(prefix) {
   const randomPart =
@@ -161,20 +153,21 @@ export async function trackAnalyticsEvent({
   const resolvedListingId = listingId || getListingId(listing);
 
   try {
-    const result = await recordAnalyticsEventCallable({
-      eventId: createEventId(eventType, resolvedListingId),
-      eventType,
-      visitorId: getVisitorId(),
-      sessionId: getSessionId(),
-      listingId: resolvedListingId,
-      source,
-      institutionId: getInstitutionId(listing, institutionId),
-      campaign: getSessionCampaign(),
-      metadata,
-    });
-
-    return result.data;
-  } catch (error) {
+    return postAnalyticsApi(
+      "record-analytics-event",
+      {
+        eventId: createEventId(eventType, resolvedListingId),
+        eventType,
+        visitorId: getVisitorId(),
+        sessionId: getSessionId(),
+        listingId: resolvedListingId,
+        source,
+        institutionId: getInstitutionId(listing, institutionId),
+        campaign: getSessionCampaign(),
+        metadata,
+      },
+      { authMode: "optional" }
+    );  } catch (error) {
     console.warn("Analytics event failed:", error);
     return { ok: false, error };
   }
@@ -203,4 +196,7 @@ export function trackListingView(listing, source = "direct") {
     source,
   });
 }
+
+
+
 

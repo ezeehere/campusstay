@@ -1,3 +1,4 @@
+// Legacy Firebase Cloud Functions analytics backend. CampusStay now uses Netlify Functions in netlify/functions; do not deploy this file unless intentionally rolling back analytics.
 const crypto = require("crypto");
 const { initializeApp } = require("firebase-admin/app");
 const {
@@ -789,6 +790,7 @@ exports.recordAnalyticsEvent = onCall(
     region: REGION,
     secrets: [ANALYTICS_HASH_SECRET],
     enforceAppCheck: true,
+    cors: true,
   },
   async (request) => {
     const data = request.data || {};
@@ -1125,7 +1127,7 @@ exports.recordAnalyticsEvent = onCall(
 );
 
 exports.getPublicListingViewCounts = onCall(
-  { region: REGION, enforceAppCheck: true },
+  { region: REGION, enforceAppCheck: true, cors: true },
   async (request) => {
     const requestedListingIds = normalizePublicListingIds(
       request.data?.listingIds
@@ -1482,7 +1484,7 @@ function buildRankings(listingPerformance) {
 }
 
 exports.getOwnerAnalytics = onCall(
-  { region: REGION, enforceAppCheck: true },
+  { region: REGION, enforceAppCheck: true, cors: true },
   async (request) => {
     const uid = request.auth?.uid;
     const ownerProfile = await assertOwner(uid);
@@ -1535,7 +1537,9 @@ exports.getOwnerAnalytics = onCall(
   }
 );
 
-exports.getAdminAnalytics = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+exports.getAdminAnalytics = onCall(
+  { region: REGION, enforceAppCheck: true, cors: true },
+  async (request) => {
   await assertAdmin(request.auth?.uid);
 
   const range = ["today", "7d", "30d"].includes(request.data?.range)
@@ -1600,4 +1604,8 @@ exports.getAdminAnalytics = onCall({ region: REGION, enforceAppCheck: true }, as
     rankings: buildRankings(enrichedListingPerformance),
   };
 });
+
+
+
+
 

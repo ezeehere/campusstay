@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "netlify:functions:check": "node --check netlify/functions/_analytics-core.cjs && node --check netlify/functions/record-analytics-event.cjs && node --check netlify/functions/public-listing-view-counts.cjs && node --check netlify/functions/owner-analytics.cjs && node --check netlify/functions/admin-analytics.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
     "browser-image-compression": "^2.0.2",
     "firebase": "^12.15.0",
+    "firebase-admin": "^13.10.0",
     "lucide-react": "^1.16.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
