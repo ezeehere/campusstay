@@ -48,7 +48,7 @@ async function getFirebaseIdToken(authMode) {
     return "";
   }
 
-  return user.getIdToken();
+  return user.getIdToken(authMode === "required");
 }
 
 export async function postAnalyticsApi(

@@ -1806,7 +1806,15 @@ async function getRequestAuth(event, authMode) {
       uid: token.uid,
       token,
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof HttpsError) {
+      throw error;
+    }
+
+    if (String(error?.code || "").startsWith("app/")) {
+      throw error;
+    }
+
     throw new HttpsError("unauthenticated", "Firebase ID token is invalid.");
   }
 }
