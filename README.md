@@ -8,16 +8,6 @@ The first launch area is **JIST**, with future expansion planned for **JEC** and
 
 ---
 
-## Preview
-
-Add screenshots here after deployment.
-
-```md
-![CampusStay Home](./screenshots/home.png)
-![CampusStay Admin](./screenshots/admin.png)
-````
-
----
 
 ## What CampusStay does
 
